@@ -2,8 +2,24 @@
 
 
 #include "BaseController.h"
+#include "CharacterSwitchSubsystem.h"
+#include "Components/InputComponent.h"
 #include "Components/SkeletalMeshComponent.h"
+#include "EnhancedInputComponent.h"
+#include "Engine/World.h"
 #include "GameFramework/CharacterMovementComponent.h"
+#include "GameFramework/PlayerController.h"
+#include "InputAction.h"
+#include "InputCoreTypes.h"
+
+namespace
+{
+	UInputAction* LoadSwitchCharacterAction()
+	{
+		return LoadObject<UInputAction>(nullptr, TEXT("/Game/Input/IA_SwitchCharacter.IA_SwitchCharacter"),
+			nullptr, LOAD_NoWarn);
+	}
+}
 
 void ABaseController::InitialGaitSettings()
 {
@@ -56,6 +72,42 @@ void ABaseController::SetupPlayerInputComponent(UInputComponent* PlayerInputComp
 {
 	Super::SetupPlayerInputComponent(PlayerInputComponent);
 
+	if (UEnhancedInputComponent* EnhancedInput = Cast<UEnhancedInputComponent>(PlayerInputComponent))
+	{
+		if (!SwitchCharacterAction)
+		{
+			SwitchCharacterAction = LoadSwitchCharacterAction();
+		}
+		if (SwitchCharacterAction)
+		{
+			EnhancedInput->BindAction(SwitchCharacterAction, ETriggerEvent::Started,
+				this, &ABaseController::HandleSwitchCharacterPressed);
+			EnhancedInput->BindAction(SwitchCharacterAction, ETriggerEvent::Completed,
+				this, &ABaseController::HandleSwitchCharacterReleased);
+			EnhancedInput->BindAction(SwitchCharacterAction, ETriggerEvent::Canceled,
+				this, &ABaseController::HandleSwitchCharacterReleased);
+			return;
+		}
+	}
+
+	PlayerInputComponent->BindKey(EKeys::Tab, IE_Pressed, this, &ABaseController::HandleSwitchCharacterPressed);
+	PlayerInputComponent->BindKey(EKeys::Tab, IE_Released, this, &ABaseController::HandleSwitchCharacterReleased);
+}
+
+void ABaseController::HandleSwitchCharacterPressed()
+{
+	if (UCharacterSwitchSubsystem* Subsystem = GetWorld()->GetSubsystem<UCharacterSwitchSubsystem>())
+	{
+		Subsystem->OnSwitchKeyPressed(Cast<APlayerController>(GetController()));
+	}
+}
+
+void ABaseController::HandleSwitchCharacterReleased()
+{
+	if (UCharacterSwitchSubsystem* Subsystem = GetWorld()->GetSubsystem<UCharacterSwitchSubsystem>())
+	{
+		Subsystem->OnSwitchKeyReleased(Cast<APlayerController>(GetController()));
+	}
 }
 
 

@@ -8,6 +8,7 @@
 #include "BaseController.generated.h"
 
 class UAnimInstance;
+class UInputAction;
 
 UCLASS()
 class THIRDPERSONCONTROL_API ABaseController : public ACharacter
@@ -24,18 +25,18 @@ public:
 	UPROPERTY(BlueprintReadWrite, Category = "Gait")
 	TMap<EGroundGait, FSGaitSettings> GaitSettings;
 	UPROPERTY(BlueprintReadWrite, Category = "Gait")
-	EGroundGait CurrentGroundGait;
+	EGroundGait CurrentGroundGait = EGroundGait::Idle;
 	UPROPERTY(BlueprintReadWrite, Category = "Gait")
-	EGroundGait PreviousGroundGait;
+	EGroundGait PreviousGroundGait = EGroundGait::Idle;
 	//旋转模式
 	UPROPERTY(BlueprintReadWrite, Category = "RotationMode")
-	ERotationMode CurrentRotationMode;
+	ERotationMode CurrentRotationMode = ERotationMode::Rotating;
 	UPROPERTY(BlueprintReadWrite, Category = "RotationMode")
-	ERotationMode PreviousRotationMode;
+	ERotationMode PreviousRotationMode = ERotationMode::Rotating;
 
 	//Anim实例
 	UPROPERTY(BlueprintReadWrite, Category = "Anim")
-	UAnimInstance* MainAnimInstance;
+	UAnimInstance* MainAnimInstance = nullptr;
 
 	//当前为手柄输入
 	UPROPERTY(BlueprintReadWrite, Category = "Input")
@@ -47,6 +48,9 @@ public:
 	//是否切换到Rotating模式
 	UPROPERTY(BlueprintReadWrite, Category = "RotationMode")
 	bool bIsSwitchToRotating = false;
+
+	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "Input")
+	TObjectPtr<UInputAction> SwitchCharacterAction;
 	
 protected:
 	// Called when the game starts or when spawned
@@ -74,4 +78,7 @@ public:
 	UFUNCTION(BlueprintPure, Category = "Input", meta = (HideSelfPin = "true"))
 	FVector2D FilterGamepadValue(const FVector2D& InputActionValue, float LowerThreshold) const;
 
+private:
+	void HandleSwitchCharacterPressed();
+	void HandleSwitchCharacterReleased();
 };

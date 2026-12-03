@@ -3,6 +3,7 @@
 
 #include "BaseAnimInstance.h"
 #include "BaseController.h"
+#include "CharacterSwitchSubsystem.h"
 #include "Animation/AnimSequenceBase.h"
 #include "Chooser.h"
 #include "ChooserFunctionLibrary.h"
@@ -86,6 +87,16 @@ void UBaseAnimInstance::DrawDebugKeyValueMessages(UCanvas* Canvas, APlayerContro
 		|| DebugKeyValueFrame == MAX_uint64 || GFrameCounter - DebugKeyValueFrame > 1)
 	{
 		return;
+	}
+	if (const UWorld* World = GetWorld())
+	{
+		if (const UCharacterSwitchSubsystem* SwitchSubsystem = World->GetSubsystem<UCharacterSwitchSubsystem>())
+		{
+			if (SwitchSubsystem->IsWheelOpen())
+			{
+				return;
+			}
+		}
 	}
 	UFont* Font = GEngine->GetSmallFont();
 	if (!Font)
